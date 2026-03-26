@@ -1,0 +1,238 @@
+<div class="dashboard">
+
+
+  <h2>⚓ Bay Dashboard</h2>
+
+  <!-- FILTERS -->
+<div class="filters">
+
+  <div class="filter-group">
+    <label>Vessel</label>
+    <select [(ngModel)]="selectedVessel" (change)="onVesselChange()">
+      <option *ngFor="let v of vessels" [value]="v">{{ v }}</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label>Voyage</label>
+    <select [(ngModel)]="selectedVoyage" (change)="onVoyageChange()">
+      <option *ngFor="let v of voyages" [value]="v">{{ v }}</option>
+    </select>
+  </div>
+
+</div>
+<div class="tabs-container">
+
+  <div class="tabs">
+    
+    <div 
+      class="tab"
+      [class.active]="activeTab === 'BAY'"
+      (click)="switchTab('BAY')">
+      Bay View
+    </div>
+
+    <div 
+      class="tab"
+      [class.active]="activeTab === 'VSP'"
+      (click)="switchTab('VSP')">
+      VSP (Shipping Line)
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <!-- ERROR -->
+  <div *ngIf="error" class="error">{{ error }}</div>
+<div class="tab-content">
+  <!-- BAY TABLE -->
+   <div *ngIf="activeTab === 'BAY'">
+  <!-- YOUR EXISTING TABLE -->
+
+      <table *ngIf="bays && bays.length" class="bay-table">
+        <thead>
+          <tr>
+            <th>Bay</th>
+            <th>20ft</th>
+            <th>40ft</th>
+            <th>Units</th>
+            <th>TEU</th>
+            <th>Dry</th>
+            <th>Reefer</th>
+            <th>IMDG</th>
+           
+            <th>Empty</th>
+            <th>Full</th>
+            <th>Weight</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let b of bays" >
+            <td  (click)="openBay(b.bay) " class="bay-row" >{{ b.bay }}</td>
+            <td>{{ b['size20'] }}</td>
+            <td>{{ b['size40'] }}</td>
+            <td>{{ b['units'] }}</td>
+            <td>{{ b['teu'] }}</td>
+            <td>{{ b['Dry'] }}</td>
+            <td>{{ b['Reefer'] }}</td>
+            <td>{{ b['IMDG'] }}</td>
+           
+            <td>{{ b['Empty'] }}</td>
+            <td>{{ b['Full'] }}</td>
+            
+
+            <td>{{ b['Weight'] }}</td>
+          </tr>
+        </tbody>
+
+        <tfoot *ngIf="bayTotals">
+          <tr class="total-row">
+            <td><b>Total</b></td>
+            <td>{{ bayTotals['20ft'] }}</td>
+            <td>{{ bayTotals['40ft'] }}</td>
+            <td>{{ bayTotals['Units'] }}</td>
+            <td>{{ bayTotals['TEU'] }}</td>
+            <td>{{ bayTotals['Dry'] }}</td>
+            <td>{{ bayTotals['Reefer'] }}</td>
+            <td>{{ bayTotals['IMDG'] }}</td>
+           
+            <td>{{ bayTotals['Empty'] }}</td>
+            <td>{{ bayTotals['Full'] }}</td>
+            
+            <td>{{ bayTotals['Weight'] }}</td>
+          </tr>   
+        </tfoot>
+      </table>
+
+   </div>
+  <div *ngIf="activeTab === 'VSP' && !selectedParty">
+
+  <table *ngIf="vspSummary.length" class="bay-table">
+    <thead>
+      <tr>
+        <th>Shipping Line</th>
+        <th>20'</th>
+        <th>40'</th>
+        <th>Units</th>
+        <th>TEU</th>
+        <th>Dry</th>
+        <th>Reefer</th>
+        <th>IMDG</th>
+        <th>In Hold</th>
+        <th>On Deck</th>
+        <th>O/D</th>
+        <th>BB</th>
+        <th>Empty</th>
+        <th>Full</th>
+        <th>Weight</th>
+      </tr>
+    </thead>
+
+    <tbody>
+<tr 
+  *ngFor="let v of vspSummary" 
+  
+  
+>
+  <td (click)="openParty(v.party)" class="bay-row">{{ v.party }}</td>
+  <td>{{ v['20ft'] }}</td>
+  <td>{{ v['40ft'] }}</td>
+  <td>{{ v.Units }}</td>
+  <td>{{ v.TEU }}</td>
+  <td>{{ v.Dry }}</td>
+  <td>{{ v.Reefer }}</td>
+  <td>{{ v.IMDG }}</td>
+  <td>{{ v.InHold }}</td>
+  <td>{{ v.OnDeck }}</td>
+  <td>{{ v.O_D }}</td>
+  <td>{{ v.BB }}</td>
+    
+  <td>{{ v.Empty }}</td>
+  <td>{{ v.Full }}</td>
+  <td>{{ v.Weight }}</td>
+
+</tr>
+    </tbody>
+
+    <tfoot *ngIf="vspTotals">
+  <tr class="total-row">
+    <td><b>Total</b></td>
+    <td>{{ vspTotals['20ft'] }}</td>
+    <td>{{ vspTotals['40ft'] }}</td>
+    <td>{{ vspTotals.Units }}</td>
+    <td>{{ vspTotals.TEU }}</td>
+    <td>{{ vspTotals.Dry }}</td>
+    <td>{{ vspTotals.Reefer }}</td>
+    <td>{{ vspTotals.IMDG }}</td>
+    <td>{{ vspTotals.InHold }}</td>
+    <td>{{ vspTotals.OnDeck }}</td>
+    <td>{{ vspTotals.O_D }}</td>
+    <td>{{ vspTotals.BB }}</td>
+    <td>{{ vspTotals.Empty }}</td>
+    <td>{{ vspTotals.Full }}</td>
+    <td>{{ vspTotals.Weight }}</td>
+  </tr>
+</tfoot>
+  </table>
+
+</div>
+
+<div *ngIf="activeTab === 'VSP' && selectedParty">
+
+  <button (click)="selectedParty = null">⬅ Back</button>
+
+  <h3>{{ selectedParty }} Containers</h3>
+
+  <table class="bay-table">
+    <thead>
+      <tr>
+        <th>Container</th>
+        <th>Bay</th>
+        <th>Stowage Row</th>
+        <th>Stowage Tier</th>
+        <th>Size</th>
+        <th>Type</th>
+        <th>Laden</th>
+        <th>POL</th>
+        <th>POD</th>
+        <th>Weight</th>
+      </tr>
+    </thead>
+
+   <tbody>
+  <tr *ngFor="let c of vspDetails">
+  <td >{{ c.container }}</td>
+  <td (click)="openContainer(c)" class="bay-row">{{ c.position.substring(0, 2) }}</td>
+  <td >{{ c.position.substring(2, 4) }}</td>
+  <td >{{ c.position.substring(4, 6) }}</td>
+  <td >{{ c.size }}</td>
+  <td >{{ c.type }}</td>
+  <td >{{ c.laden }}</td>
+  <td >{{ c.POL }}</td>
+  <td >{{ c.POD }}</td>
+  <td >{{ c.maxWeight }}</td>
+</tr>
+</tbody>
+
+
+  </table>
+
+</div>
+
+  <!-- EMPTY STATE -->
+<div *ngIf="activeTab === 'BAY' && !loading && (!bays || bays.length === 0)">
+  No data available
+</div>
+
+<div *ngIf="activeTab === 'VSP' && !loading && (!vspSummary || vspSummary.length === 0)">
+  No VSP data available
+</div>
+
+</div>
+
+</div>

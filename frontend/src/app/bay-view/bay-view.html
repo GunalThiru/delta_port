@@ -1,0 +1,338 @@
+<div class="bay-container">
+
+  <!-- HEADER -->
+<div class="bay-header modern-header">
+
+  <div class="header-left">
+    <button class="back-btn" routerLink="/dashboard">
+      ←
+    </button>
+
+    <div class="title-group">
+      <h2>Bay {{ bayNumber }}</h2>
+      <span class="subtitle">Vessel View</span>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <div class="info-pill" *ngIf="voyage">
+      Voyage: {{ voyage }}
+    </div>
+
+    <div class="info-pill" *ngIf="selectedParty">
+      Party: {{ selectedParty }}
+    </div>
+
+    <div class="info-pill" *ngIf="bayData && !showDropdowns">
+      Containers:  {{ containerCountForParty }}
+    </div>
+  </div>
+
+  <div class="header-right" *ngIf="showDropdowns">
+
+    <select [(ngModel)]="vesselId" (change)="onVesselChange()" class="modern-select">
+      <option *ngFor="let v of vessels" [value]="v">{{ v }}</option>
+    </select>
+
+    <select [(ngModel)]="voyage" (change)="onVoyageChange()" class="modern-select">
+      <option *ngFor="let v of voyages" [value]="v">{{ v }}</option>
+    </select>
+
+    <select [ngModel]="bayNumber" (ngModelChange)="changeBay($event)" class="modern-select">
+      <option *ngFor="let bay of availableBays" [value]="bay">Bay {{ bay }}</option>
+    </select>
+
+  </div>
+
+</div>
+  
+
+
+  <!-- LOADING -->
+  <div class="loading-overlay" *ngIf="loading">
+    Updating...
+  </div>
+
+  <!-- ERROR -->
+  <div class="error" *ngIf="error">
+    {{ error }}
+  </div>
+
+
+        <div class="bay-view" >
+
+            <!-- SUMMARY CARDS -->
+            <!-- <div class="summary-cards" *ngIf="bayData">
+
+
+
+            <div class="summary-card">
+                <div class="card-label">20+ft</div>
+                <div class="card-value">{{ bayData.summary['20ft'] }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">40+ft</div>
+                <div class="card-value">{{ bayData.summary['40ft'] }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">Units</div>
+                <div class="card-value">{{ bayData.summary.Units }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">Dry</div>
+                <div class="card-value">{{ bayData.summary.Dry }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">Reefer</div>
+                <div class="card-value">{{ bayData.summary.Reefer }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">IMDG</div>
+                <div class="card-value">{{ bayData.summary.IMDG }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">Empty</div>
+                <div class="card-value">{{ bayData.summary.Empty }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">Full</div>
+                <div class="card-value">{{ bayData.summary.Full }}</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-label">Weight</div>
+                <div class="card-value">
+                {{ bayData.summary.Weight | number:'1.0-0' }} kg
+                </div>
+            </div>
+
+            </div> -->
+         
+
+          
+           
+
+                   <!-- TIERS LABEL -->
+                  
+                    <!-- BAY GRID -->
+                    <div class="table-wrapper label-container tier-anchor">
+
+                                        <!-- ROW LABEL -->
+                    <!-- ROW ARROW -->
+                         <div class="rows-arrow modern-axis">
+                          <span class="axis-arrow">◀</span>
+                          <span class="axis-label">ROWS</span>
+                          <span class="axis-arrow">▶</span>
+                        </div>
+
+                        <div class="tiers-overlay modern-axis-vertical">
+                          <span class="axis-arrow">▲</span>
+                          <span class="axis-label vertical">TIERS</span>
+                          <span class="axis-arrow">▼</span>
+                        </div>
+                          
+
+                         
+
+                   
+                          <table class="bay-table" *ngIf="vesselRows.length && vesselTiers.length">
+                            <!-- ROW NUMBERS TOP -->
+                            <thead>
+                                <tr class="row-numbers">
+
+                                 
+
+                                <th class="tier-header"></th>
+
+                                <th *ngFor="let row of vesselRows">
+                                  <span [class.center-row]="row === 0">
+                                    {{ row | number:'2.0-0' }}
+                                  </span>
+                                </th>
+
+                                <th class="tier-header"></th>
+
+                                </tr>
+                            </thead>
+
+
+                            <tbody>
+
+                                <!-- ABOVE DECK -->
+                                <tr *ngFor="let tier of aboveDeckTiers; trackBy: trackByTier">
+
+                                <td class="tier-cell">
+                                    {{ tier | number:'2.0-0' }}
+                                </td>
+
+        <td *ngFor="let row of vesselRows; trackBy : trackByRow"
+            class="grid-cell"
+            [ngClass]="getCellClass(row, tier)">
+
+          <ng-container *ngIf="getCell(row,tier) as cell">
+
+            <div 
+              *ngIf="!cell.isEmpty" 
+              class="container-content"
+              [class.active-container]="cell.container?.party === selectedParty || !selectedParty"
+            >
+
+              <!-- MAIN TEXT -->
+              <div class="container-prefix">
+                {{ cell.container?.containerNumber?.substring(0,4) }}
+              </div>
+
+              <div class="container-number">
+                {{ cell.container?.containerNumber?.substring(4) }}
+              </div>
+
+              <!-- 🔥 HOVER POPUP -->
+              <div class="container-popup">
+                <div><strong>{{ cell.container?.containerNumber }}</strong></div>
+                <div>Size: {{ cell.container?.size }} ft</div>
+                <div>Type: {{ cell.container?.type }}</div>
+                <div>Pos: {{ cell.row }} / {{ cell.tier }}</div>
+                <div>Weight: {{ cell.container?.weight }} kg</div>
+              </div>
+
+            </div>
+
+            <div *ngIf="cell.isBlocked && cell.isEmpty" class="blocked-slot"></div>
+
+          </ng-container>
+
+        </td>
+
+                                <td class="tier-cell">
+                                    {{ tier | number:'2.0-0' }}
+                                </td>
+
+                                </tr>
+
+
+                                <!-- HATCH LINE -->
+                               <tr class="hatch-line">
+                                  <td colspan="100">
+                                    <div class="hatch-line-bar">
+                                      <!-- 🔥 anchor -->
+                                      <div #hatchRef class="hatch-ref"></div>
+                                    </div>
+                                  </td>
+                                </tr>
+
+
+                                <!-- BELOW DECK -->
+                                <tr *ngFor="let tier of belowDeckTiers">
+
+                                <td class="tier-cell">
+                                    {{ tier | number:'2.0-0' }}
+                                </td>
+
+        <td *ngFor="let row of vesselRows; trackBy : trackByRow"
+            class="grid-cell"
+            [ngClass]="getCellClass(row, tier)">
+
+          <ng-container *ngIf="getCell(row,tier) as cell">
+
+            <div *ngIf="!cell.isEmpty" class="container-content" [class.active-container]="cell.container?.party === selectedParty || !selectedParty">
+
+              <!-- MAIN TEXT -->
+              <div class="container-prefix">
+                {{ cell.container?.containerNumber?.substring(0,4) }}
+              </div>
+
+              <div class="container-number">
+                {{ cell.container?.containerNumber?.substring(4) }}
+              </div>
+
+              <!-- 🔥 HOVER POPUP -->
+              <div class="container-popup">
+                <div><strong>{{ cell.container?.containerNumber }}</strong></div>
+                <div>Size: {{ cell.container?.size }} ft</div>
+                <div>Type: {{ cell.container?.type }}</div>
+                <div>Pos: {{ cell.row }} / {{ cell.tier }}</div>
+                <div>Weight: {{ cell.container?.weight }} kg</div>
+              </div>
+
+            </div>
+
+            <div *ngIf="cell.isBlocked && cell.isEmpty" class="blocked-slot"></div>
+
+          </ng-container>
+
+        </td>
+
+                                <td class="tier-cell">
+                                    {{ tier | number:'2.0-0' }}
+                                </td>
+
+                                </tr>
+
+                            </tbody>
+
+
+                            <!-- ROW NUMBERS BOTTOM -->
+                            <tfoot>
+                                <tr class="row-numbers">
+
+                                <th class="tier-header"></th>
+
+                                <th *ngFor="let row of vesselRows">
+                                  <span [class.center-row]="row === 0">
+                                    {{ row | number:'2.0-0' }}
+                                  </span>
+                                </th>
+
+                                <th class="tier-header"></th>
+
+                                </tr>
+                            </tfoot>
+
+                          </table>
+
+                    </div>
+
+           
+
+
+         
+
+<div class="grid-legend">
+
+  <div class="legend-item">
+    <span class="legend-box size-20"></span>
+    <span>20 ft</span>
+  </div>
+
+  <div class="legend-item">
+    <span class="legend-box size-25"></span>
+    <span>25 ft</span>
+  </div>
+
+  <div class="legend-item">
+    <span class="legend-box size-40"></span>
+    <span>40 ft</span>
+  </div>
+
+  <div class="legend-item">
+    <span class="legend-box size-45"></span>
+    <span>45 ft</span>
+  </div>
+
+  <div class="legend-item">
+    <span class="legend-box size-other"></span>
+    <span>Other</span>
+  </div>
+
+</div>
+
+        </div>
+
+</div>
